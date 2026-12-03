@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Kingdom Clash</title>
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#111;
+color:white;
+text-align:center;
+}
+h1{
+margin:20px;
+}
+#turn{
+font-size:24px;
+margin-bottom:15px;
+}
+#board{
+width:640px;
+height:640px;
+margin:auto;
+display:grid;
+grid-template-columns:repeat(8,1fr);
+border:4px solid white;
+}
+.cell{
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:42px;
+cursor:pointer;
+user-select:none;
+}
+.light{
+background:#dcdcdc;
+color:black;
+}
+.dark{
+background:#666;
+}
+.selected{
+outline:4px solid yellow;
+}
+</style>
+</head>
+<body>
+
+<h1>⚔️ Kingdom Clash ⚔️</h1>
+<div id="turn">White Turn</div>
+<div id="board"></div>
+
+<script>
+
+const board=document.getElementById("board");
+const turnText=document.getElementById("turn");
+
+let turn="w";
+let selected=null;
+
+const icons={
+wK:"♔",
+bK:"♚",
+
+wN:"♘",
+bN:"♞",
+
+wA:"🏹",
+bA:"🏹",
+
+wG:"🛡️",
+bG:"🛡️",
+
+wS:"♙",
+bS:"♟"
+};
+
+let game=[
+["bN","bA","bG","bK","bG","bA","bN",""],
+["bS","bS","bS","bS","bS","bS","bS","bS"],
+["","","","","","","",""],
+["","","","","","","",""],
+["","","","","","","",""],
+["","","","","","","",""],
+["wS","wS","wS","wS","wS","wS","wS","wS"],
+["wN","wA","wG","wK","wG","wA","wN",""]
+];
+
+function draw(){
+
+board.innerHTML="";
+
+for(let y=0;y<8;y++){
+
+for(let x=0;x<8;x++){
+
+const cell=document.createElement("div");
+
+cell.className=
+"cell "+((x+y)%2?"dark":"light");
+
+if(
+selected &&
+selected.x===x &&
+selected.y===y
+){
+cell.classList.add("selected");
+}
+
+cell.textContent=
+icons[game[y][x]] || "";
+
+cell.onclick=()=>clickCell(x,y);
+
+board.appendChild(cell);
+
+}
+
+}
+
+}
+
+function clickCell(x,y){
+
+const piece=game[y][x];
+
+if(selected){
+
+const moving=
+game[selected.y][selected.x];
+
+if(
+piece==="" ||
+piece[0]!==moving[0]
+){
+
+if(piece==="bK"){
+alert("WHITE WINS!");
+location.reload();
+}
+
+if(piece==="wK"){
+alert("BLACK WINS!");
+location.reload();
+}
+
+game[y][x]=moving;
+game[selected.y][selected.x]="";
+
+turn=turn==="w"?"b":"w";
+
+turnText.textContent=
+(turn==="w"?"White":"Black")
++" Turn";
+
+selected=null;
+
+draw();
+
+return;
+
+}
+
+}
+
+if(
+piece!=="" &&
+piece[0]===turn
+){
+selected={x,y};
+}
+else{
+selected=null;
+}
+
+draw();
+
+}
+
+draw();
+
+</script>
+
+</body>
+</html>
